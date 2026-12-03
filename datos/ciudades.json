@@ -20,5 +20,16 @@
       "licencia_url": "https://creativecommons.org/licenses/by/3.0/",
       "fuente": "https://commons.wikimedia.org/wiki/File:Mezquita-Catedral_y_Puente_Romano,_C%C3%B3rdoba_-_panoramio.jpg"
     }
+  },
+  "Málaga/Antequera": {
+    "foto": "fotos/antequera-pena-de-los-enamorados.jpg",
+    "foto_encuadre": "50% 55%",
+    "foto_credito": {
+      "titulo": "Antequera y la Peña de los Enamorados",
+      "autor": "Gzzz",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Antequera_y_Pe%C3%B1a_de_los_Enamorados_1.jpg"
+    }
   }
 }

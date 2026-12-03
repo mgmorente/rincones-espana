@@ -63,5 +63,31 @@
     "foto": "",
     "confirmar": ["horario", "web"],
     "actualizado": "2026-12-03"
+  },
+  {
+    "id": "venta-los-patos-antequera",
+    "tipo": "comer",
+    "nombre": "Venta Los Patos",
+    "categoria": "Venta",
+    "comunidad": "Andalucía",
+    "provincia": "Málaga",
+    "zona": "El Torcal",
+    "municipio": "Antequera",
+    "direccion": "Carretera A-7075 de Antequera a Villanueva de la Concepción",
+    "cp": "29200",
+    "lat": 36.992652,
+    "lng": -4.545858,
+    "telefono": "",
+    "web": "",
+    "horario": {},
+    "horario_nota": "",
+    "precio": null,
+    "valoracion": null,
+    "pedir": "",
+    "notas": "",
+    "etiquetas": [],
+    "foto": "",
+    "confirmar": ["teléfono", "horario"],
+    "actualizado": "2026-12-03"
   }
 ]
