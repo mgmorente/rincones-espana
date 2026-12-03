@@ -51,4 +51,4 @@ Lista de objetos. Campos:
 - Las coordenadas del GPS se envían a Nominatim/Overpass (servidores de OpenStreetMap) solo al pulsar «Estoy aquí».
 - No se guarda la fecha de la visita, solo `actualizado`, para no publicar por dónde se anda cada día.
 - Primeros sitios (2026-12-03): El Corral del Castaño (Capileira, La Alpujarra) y La Montillana (Córdoba).
-- 2026-12-03: el Corral del Castaño lleva de forma provisional una foto del pueblo (Commons, Mark Chinnick, CC BY 2.0) hasta que Manuel haga una suya. La Montillana sigue sin foto: en Commons no hay ninguna de la taberna.
+- 2026-12-03: el Corral del Castaño lleva de forma provisional una foto del pueblo (Commons, Mark Chinnick, CC BY 2.0) hasta que Manuel haga una suya. La Montillana lleva, también provisional, la iglesia de San Miguel, a ~20 m de la taberna (Commons, Chabe01, CC BY-SA 4.0): en Commons no hay ninguna de la taberna. Para buscar fotos libres de un sitio, la búsqueda por coordenadas de Commons (`list=geosearch`) funciona mejor que la de texto.

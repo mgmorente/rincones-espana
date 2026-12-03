@@ -69,7 +69,16 @@
     "pedir": "",
     "notas": "",
     "etiquetas": [],
-    "foto": "",
+    "foto": "fotos/cordoba-iglesia-san-miguel.jpg",
+    "foto_encuadre": "50% 40%",
+    "foto_credito": {
+      "titulo": "Iglesia de San Miguel, Córdoba",
+      "autor": "Chabe01",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:%C3%89glise_San_Miguel_-_Cordoue_(ES61)_-_2023-04-28_-_4.jpg",
+      "nota": "Es la iglesia de al lado, no la taberna"
+    },
     "confirmar": ["horario", "web"],
     "actualizado": "2026-12-03"
   }
