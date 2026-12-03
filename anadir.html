@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Añadir rincón</title>
+<meta name="theme-color" content="#b0482a">
+<link rel="manifest" href="anadir.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="estilo.css">
+<style>
+main{max-width:680px;margin:0 auto;padding:6px 20px 120px}
+section.caja{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px 16px;margin:0 0 14px}
+section.caja>h2,details>summary{font:700 19px/1.2 var(--display);font-stretch:85%;margin:0 0 10px;text-transform:uppercase;letter-spacing:.02em}
+details>summary{cursor:pointer;margin:0}
+details[open]>summary{margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
+label:first-of-type{margin-top:0}
+.campo{width:100%}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fila>div{min-width:0}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.res{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
+.res button{width:100%;text-align:left;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);cursor:pointer}
+.res button b{display:block;font-size:15px}
+.res button span{color:var(--soft);font-size:13px}
+#miniMapa{height:220px;border-radius:10px;border:1px solid var(--line);margin-top:10px}
+.hor{display:grid;grid-template-columns:86px 1fr;gap:6px 8px;align-items:center}
+.hor span{font-size:14px}
+.estrellas{display:flex;gap:2px}
+.estrellas button{font-size:28px;line-height:1;background:none;border:0;color:var(--line);cursor:pointer;padding:2px}
+.estrellas button.on{color:var(--warn)}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.checks label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:14px}
+#fotoPrev{display:block;max-width:100%;max-height:260px;border-radius:10px;margin-top:8px}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:900;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.pie-in{max-width:680px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.pie .btn.pri{flex:1;justify-content:center;font-size:16px;padding:12px}
+#estado{font-size:14px;margin:0 0 14px}
+#estado:empty{display:none}
+#estado.ok{color:var(--ok)}#estado.mal{color:var(--bad)}
+.cola{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border-color:var(--warn)}
+.solo-comer[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Añadir rincón</h1>
+    <p>Apunta un sitio en el momento: ubicación, datos y tu opinión.</p>
+  </div>
+  <a class="btn" href="./">Ver la guía</a>
+</header>
+<main>
+  <p id="estado" role="status"></p>
+
+  <section class="caja cola" id="cajaCola" hidden>
+    <h2>Pendientes de enviar</h2>
+    <p class="nota" id="colaTxt"></p>
+    <button class="btn pri" id="enviarCola" type="button">Enviar ahora</button>
+  </section>
+
+  <section class="caja">
+    <details id="cajaConf">
+      <summary>Conexión con GitHub</summary>
+      <p class="nota">Para guardar desde el móvil hace falta un token de GitHub con permiso de escritura solo en el repositorio de esta guía. Se guarda únicamente en este navegador.</p>
+      <label for="cRepo">Repositorio (usuario/nombre)</label><input class="campo" id="cRepo" placeholder="usuario/rincones-espana" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="cRama">Rama</label><input class="campo" id="cRama" value="main" autocapitalize="off">
+      <label for="cToken">Token</label><input class="campo" id="cToken" type="password" autocomplete="off" placeholder="github_pat_…">
+      <div class="acc" style="margin-top:12px"><button class="btn pri" id="cGuardar" type="button">Guardar y probar</button><button class="btn" id="cBorrar" type="button">Olvidar token</button></div>
+    </details>
+  </section>
+
+  <section class="caja">
+    <label for="existente">Sitio</label>
+    <select class="campo" id="existente"><option value="">— Sitio nuevo —</option></select>
+  </section>
+
+  <form id="form" autocomplete="off">
+  <section class="caja">
+    <h2>Qué es</h2>
+    <div class="seg" role="group" aria-label="Tipo" style="margin-bottom:10px">
+      <button type="button" data-tipo="comer" aria-pressed="true">Comer y beber</button><button type="button" data-tipo="visitar" aria-pressed="false">Para visitar</button>
+    </div>
+    <label for="nombre">Nombre</label><input class="campo" id="nombre" required placeholder="Taberna, monumento, mirador…">
+    <label for="categoria">Tipo de sitio</label><select class="campo" id="categoria"></select>
+  </section>
+
+  <section class="caja">
+    <h2>Dónde</h2>
+    <div class="acc">
+      <button class="btn pri" type="button" id="aqui">📍 Estoy aquí</button>
+    </div>
+    <div class="acc"><input class="campo" id="buscar" placeholder="O busca: «La Montillana, Córdoba»" style="flex:1;width:auto"><button class="btn" type="button" id="bBuscar">Buscar</button></div>
+    <ul class="res" id="resultados"></ul>
+    <div id="miniMapa" hidden></div>
+    <p class="nota" id="coordTxt"></p>
+    <label for="direccion">Dirección</label><input class="campo" id="direccion">
+    <div class="fila">
+      <div><label for="municipio">Municipio</label><input class="campo" id="municipio" required></div>
+      <div><label for="cp">Código postal</label><input class="campo" id="cp" inputmode="numeric"></div>
+    </div>
+    <div class="fila">
+      <div><label for="provincia">Provincia</label><input class="campo" id="provincia" list="lProvincias"></div>
+      <div><label for="comunidad">Comunidad</label><input class="campo" id="comunidad" list="lComunidades"></div>
+    </div>
+    <label for="zona">Comarca o zona (opcional)</label><input class="campo" id="zona" placeholder="La Alpujarra, Costa Brava…">
+  </section>
+
+  <section class="caja">
+    <h2>Contacto y horario</h2>
+    <div class="fila">
+      <div><label for="telefono">Teléfono</label><input class="campo" id="telefono" type="tel"></div>
+      <div><label for="web">Web</label><input class="campo" id="web" type="url" placeholder="https://" autocapitalize="off"></div>
+    </div>
+    <label>Horario <span class="nota">(«13:00-16:30, 20:00-00:00», «cerrado» o vacío si no lo sabes)</span></label>
+    <div class="hor" id="horario"></div>
+    <div class="acc" style="margin-top:8px"><button class="btn" type="button" id="copiarLunes">Copiar el lunes a todos</button></div>
+    <label for="horarioNota">Nota del horario</label><input class="campo" id="horarioNota" placeholder="Cierra en agosto, solo verano…">
+  </section>
+
+  <section class="caja">
+    <h2>Tu opinión</h2>
+    <label>Valoración</label>
+    <div class="estrellas" id="estrellas"></div>
+    <div class="solo-comer" id="cajaPrecio">
+      <label>Precio</label>
+      <div class="seg" role="group" aria-label="Precio" id="precio">
+        <button type="button" data-p="1" aria-pressed="false">€</button><button type="button" data-p="2" aria-pressed="false">€€</button><button type="button" data-p="3" aria-pressed="false">€€€</button>
+      </div>
+    </div>
+    <label for="pedir" id="lPedir">Qué pedir</label><input class="campo" id="pedir">
+    <label for="notas">Notas</label><textarea id="notas" rows="3"></textarea>
+    <label for="etiquetas">Etiquetas <span class="nota">(separadas por comas)</span></label><input class="campo" id="etiquetas" placeholder="terraza, vistas, con niños…">
+  </section>
+
+  <section class="caja">
+    <h2>Foto</h2>
+    <input type="file" id="foto" accept="image/*">
+    <img id="fotoPrev" alt="" hidden>
+    <div class="acc" style="margin-top:8px"><button class="btn" type="button" id="quitarFoto" hidden>Quitar foto</button></div>
+  </section>
+
+  <section class="caja">
+    <h2>Por confirmar</h2>
+    <p class="nota">Marca lo que no hayas comprobado; la guía lo avisa.</p>
+    <div class="checks" id="confirmar"></div>
+  </section>
+  </form>
+</main>
+<div class="pie"><div class="pie-in">
+  <button class="btn" type="button" id="nuevo">Limpiar</button>
+  <button class="btn pri" type="button" id="guardar">Guardar</button>
+</div></div>
+
+<datalist id="lComunidades"></datalist>
+<datalist id="lProvincias"></datalist>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var esc = R.esc;
+var COMUNIDADES = ['Andalucía','Aragón','Asturias','Islas Baleares','Canarias','Cantabria','Castilla y León','Castilla-La Mancha','Cataluña','Comunidad Valenciana','Extremadura','Galicia','Comunidad de Madrid','Región de Murcia','Navarra','País Vasco','La Rioja','Ceuta','Melilla'];
+var PROVINCIAS = ['Álava','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Barcelona','Burgos','Cáceres','Cádiz','Cantabria','Castellón','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara','Gipuzkoa','Huelva','Huesca','Islas Baleares','Jaén','A Coruña','La Rioja','Las Palmas','León','Lleida','Lugo','Madrid','Málaga','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca','Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid','Bizkaia','Zamora','Zaragoza','Ceuta','Melilla'];
+var CONFIRMAR = ['dirección', 'teléfono', 'horario', 'web'];
+var K_CONF = 'rincones.config', K_COLA = 'rincones.cola';
+
+var tipo = 'comer', valoracion = null, precio = null, coords = null, fotoB64 = null, fotoActual = '', editando = null, LISTA = [];
+var mapa = null, marca = null;
+
+function leer(k, def){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function escribir(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function aviso(txt, clase){ var e = $('estado'); e.textContent = txt; e.className = clase || ''; if (txt) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+/* ---------- Montaje del formulario ---------- */
+$('lComunidades').innerHTML = COMUNIDADES.map(function(c){ return '<option value="' + c + '">'; }).join('');
+$('lProvincias').innerHTML = PROVINCIAS.map(function(c){ return '<option value="' + c + '">'; }).join('');
+$('horario').innerHTML = R.DIAS.map(function(d){ return '<span>' + R.DIA_NOMBRE[d] + '</span><input class="campo" data-dia="' + d + '" placeholder="—">'; }).join('');
+$('estrellas').innerHTML = [1,2,3,4,5].map(function(n){ return '<button type="button" data-n="' + n + '" aria-label="' + n + ' de 5">★</button>'; }).join('');
+$('confirmar').innerHTML = CONFIRMAR.map(function(c){ return '<label><input type="checkbox" value="' + c + '">' + c + '</label>'; }).join('');
+
+function ponTipo(t){
+  tipo = t;
+  document.querySelectorAll('[data-tipo]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.tipo === t)); });
+  var actual = $('categoria').value;
+  $('categoria').innerHTML = R.CATEGORIAS[t].map(function(c){ return '<option>' + c + '</option>'; }).join('');
+  if (R.CATEGORIAS[t].indexOf(actual) >= 0) $('categoria').value = actual;
+  $('cajaPrecio').hidden = t !== 'comer';
+  $('lPedir').textContent = t === 'comer' ? 'Qué pedir' : 'No te pierdas';
+}
+document.querySelectorAll('[data-tipo]').forEach(function(b){ b.onclick = function(){ ponTipo(b.dataset.tipo); }; });
+function ponEstrellas(n){ valoracion = n; document.querySelectorAll('#estrellas button').forEach(function(b){ b.classList.toggle('on', n && +b.dataset.n <= n); }); }
+$('estrellas').onclick = function(e){ var b = e.target.closest('button'); if (b) ponEstrellas(valoracion === +b.dataset.n ? null : +b.dataset.n); };
+function ponPrecio(n){ precio = n; document.querySelectorAll('#precio button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.p === n)); }); }
+$('precio').onclick = function(e){ var b = e.target.closest('button'); if (b) ponPrecio(precio === +b.dataset.p ? null : +b.dataset.p); };
+$('copiarLunes').onclick = function(){ var v = document.querySelector('[data-dia=lun]').value; document.querySelectorAll('[data-dia]').forEach(function(i){ i.value = v; }); };
+
+/* ---------- Ubicación: GPS, búsqueda y mini mapa (OpenStreetMap) ---------- */
+function ponCoords(lat, lng, centrar){
+  coords = { lat: +(+lat).toFixed(7), lng: +(+lng).toFixed(7) };
+  $('coordTxt').textContent = 'Punto: ' + coords.lat.toFixed(5) + ', ' + coords.lng.toFixed(5) + ' · toca el mapa para moverlo';
+  if (!window.L) return;
+  $('miniMapa').hidden = false;
+  if (!mapa) {
+    mapa = L.map('miniMapa').setView([coords.lat, coords.lng], 17);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+    marca = L.marker([coords.lat, coords.lng]).addTo(mapa);
+    mapa.on('click', function(e){ ponCoords(e.latlng.lat, e.latlng.lng, false); rellenarDireccion(); });
+  }
+  marca.setLatLng([coords.lat, coords.lng]);
+  setTimeout(function(){ mapa.invalidateSize(); if (centrar !== false) mapa.setView([coords.lat, coords.lng], 17); }, 0);
+}
+function limpiaZona(z){ return String(z || '').replace(/^Comarca (de la |del |de los |de las |de )?/i, ''); }
+function ponDireccion(a){
+  if (!a) return;
+  var calle = [a.road || a.pedestrian || a.square || a.footway || '', a.house_number || ''].filter(Boolean).join(', ');
+  if (calle) $('direccion').value = calle;
+  $('cp').value = a.postcode || '';
+  $('municipio').value = a.city || a.town || a.village || a.municipality || a.hamlet || '';
+  $('provincia').value = a.province || a.state_district || $('provincia').value;
+  $('comunidad').value = a.state || $('comunidad').value;
+  if (!$('zona').value && a.county && a.county !== a.province) $('zona').value = limpiaZona(a.county);
+}
+function nominatim(ruta, p){
+  p.format = 'jsonv2'; p.addressdetails = 1; p['accept-language'] = 'es';
+  return fetch('https://nominatim.openstreetmap.org/' + ruta + '?' + new URLSearchParams(p)).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function rellenarDireccion(){
+  if (!coords) return;
+  nominatim('reverse', { lat: coords.lat, lon: coords.lng, zoom: 18 }).then(function(d){ ponDireccion(d.address); }).catch(function(){});
+}
+
+// Convierte el horario de OpenStreetMap («Mo-Th 13:00-16:30,20:00-24:00; Fr off») al formato de la guía
+var OSM_DIAS = { Mo: 'lun', Tu: 'mar', We: 'mie', Th: 'jue', Fr: 'vie', Sa: 'sab', Su: 'dom' }, OSM_ORDEN = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+function horarioOSM(txt){
+  if (!txt) return null;
+  if (txt.trim() === '24/7') { var t = {}; R.DIAS.forEach(function(d){ t[d] = ['00:00-24:00']; }); return t; }
+  var res = {}, ok = true;
+  txt.split(';').forEach(function(regla){
+    var m = regla.trim().match(/^((?:Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*[-,]\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))*)\s+(off|closed|[\d:,\-\s]+)$/);
+    if (!m) { if (regla.trim()) ok = false; return; }
+    var dias = [];
+    m[1].split(',').forEach(function(p){
+      var r = p.trim().split('-');
+      if (r.length === 1) dias.push(r[0].trim());
+      else { var a = OSM_ORDEN.indexOf(r[0].trim()), b = OSM_ORDEN.indexOf(r[1].trim()); for (var i = a; ; i = (i + 1) % 7) { dias.push(OSM_ORDEN[i]); if (i === b) break; } }
+    });
+    var tramos = /off|closed/.test(m[2]) ? [] : m[2].split(',').map(function(s){ return s.replace(/\s/g, '').replace(/-24:00$/, '-00:00'); });
+    dias.forEach(function(d){ res[OSM_DIAS[d]] = tramos; });
+  });
+  return ok && Object.keys(res).length ? res : null;
+}
+function ponHorario(h){ document.querySelectorAll('[data-dia]').forEach(function(i){ var d = i.dataset.dia; i.value = !h || !(d in h) ? '' : (h[d].length ? h[d].join(', ') : 'cerrado'); }); }
+
+var CAT_OSM = { bar: 'Bar de tapas', pub: 'Bar de tapas', restaurant: 'Restaurante', cafe: 'Cafetería', ice_cream: 'Heladería', fast_food: 'Otro',
+  museum: 'Museo', gallery: 'Museo', viewpoint: 'Mirador', attraction: 'Monumento', castle: 'Castillo', place_of_worship: 'Monumento', marketplace: 'Mercado' };
+function usarSitioOSM(el){
+  var t = el.tags || {};
+  if (t.name) $('nombre').value = t.name;
+  if (t.phone || t['contact:phone']) $('telefono').value = (t.phone || t['contact:phone']).split(';')[0];
+  if (t.website || t['contact:website']) $('web').value = t.website || t['contact:website'];
+  if (t.opening_hours) {
+    var h = horarioOSM(t.opening_hours);
+    if (h) ponHorario(h); else $('horarioNota').value = t.opening_hours;
+    marcaConfirmar('horario', true);
+  }
+  var comida = t.amenity && /^(bar|restaurant|cafe|pub|fast_food|ice_cream|biergarten|food_court)$/.test(t.amenity);
+  ponTipo(comida ? 'comer' : (t.tourism || t.historic || t.amenity) ? 'visitar' : tipo);
+  var cat = CAT_OSM[t.amenity] || CAT_OSM[t.tourism] || CAT_OSM[t.historic] || (t.historic ? 'Monumento' : '');
+  if (cat) $('categoria').value = cat;
+  var lat = el.lat != null ? el.lat : el.center && el.center.lat, lng = el.lon != null ? el.lon : el.center && el.center.lon;
+  if (lat != null) { ponCoords(lat, lng); rellenarDireccion(); }
+  $('resultados').innerHTML = '';
+  aviso('Datos de OpenStreetMap cargados: revísalos.', 'ok');
+}
+function marcaConfirmar(c, v){ var i = document.querySelector('#confirmar input[value="' + c + '"]'); if (i) i.checked = v; }
+
+$('aqui').onclick = function(){
+  if (!navigator.geolocation) { aviso('Este navegador no da la ubicación.', 'mal'); return; }
+  aviso('Buscando dónde estás…');
+  navigator.geolocation.getCurrentPosition(function(p){
+    ponCoords(p.coords.latitude, p.coords.longitude);
+    rellenarDireccion();
+    aviso('Ubicación cogida (±' + Math.round(p.coords.accuracy) + ' m). Buscando sitios alrededor…');
+    var q = '[out:json][timeout:15];(' +
+      'nwr(around:90,' + coords.lat + ',' + coords.lng + ')[amenity~"^(bar|restaurant|cafe|pub|fast_food|ice_cream|biergarten)$"][name];' +
+      'nwr(around:200,' + coords.lat + ',' + coords.lng + ')[tourism~"^(attraction|museum|viewpoint|gallery)$"][name];' +
+      'nwr(around:200,' + coords.lat + ',' + coords.lng + ')[historic][name];' +
+      ');out center tags 15;';
+    fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var els = (d.elements || []).map(function(e){ var la = e.lat != null ? e.lat : e.center.lat, lo = e.lon != null ? e.lon : e.center.lon; e._km = R.distanciaKm(coords, { lat: la, lng: lo }); return e; })
+          .sort(function(a, b){ return a._km - b._km; }).slice(0, 8);
+        if (!els.length) { aviso('Ubicación cogida. No conozco sitios con nombre aquí al lado: rellena el nombre a mano.', 'ok'); return; }
+        aviso('¿Estás en alguno de estos?', 'ok');
+        $('resultados').innerHTML = els.map(function(e, i){
+          var t = e.tags; return '<li><button type="button" data-i="' + i + '"><b>' + esc(t.name) + '</b><span>' + esc(t.amenity || t.tourism || t.historic) + ' · a ' + R.kmTxt(e._km) + '</span></button></li>';
+        }).join('') + '<li><button type="button" data-i="-1"><b>Ninguno</b><span>Lo escribo yo</span></button></li>';
+        $('resultados').onclick = function(ev){ var b = ev.target.closest('button'); if (!b) return; var i = +b.dataset.i; if (i < 0) { $('resultados').innerHTML = ''; aviso(''); } else usarSitioOSM(els[i]); };
+      }).catch(function(){ aviso('Ubicación cogida. No se pudo consultar qué hay alrededor.', 'ok'); });
+  }, function(e){ aviso('No se pudo obtener la ubicación: ' + (e.code === 1 ? 'permiso denegado.' : 'sin señal.'), 'mal'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+};
+
+function buscar(){
+  var q = $('buscar').value.trim();
+  if (!q) return;
+  aviso('Buscando…');
+  nominatim('search', { q: q, countrycodes: 'es', limit: 6, extratags: 1 }).then(function(d){
+    if (!d.length) { aviso('No encuentro nada con eso.', 'mal'); $('resultados').innerHTML = ''; return; }
+    aviso('');
+    $('resultados').innerHTML = d.map(function(r, i){ return '<li><button type="button" data-i="' + i + '"><b>' + esc(r.name || r.display_name.split(',')[0]) + '</b><span>' + esc(r.display_name) + '</span></button></li>'; }).join('');
+    $('resultados').onclick = function(ev){
+      var b = ev.target.closest('button'); if (!b) return;
+      var r = d[+b.dataset.i], x = r.extratags || {};
+      if (r.name && (r.category === 'amenity' || r.category === 'tourism' || r.category === 'historic')) {
+        usarSitioOSM({ lat: +r.lat, lon: +r.lon, tags: { name: r.name, amenity: r.category === 'amenity' ? r.type : null, tourism: r.category === 'tourism' ? r.type : null, historic: r.category === 'historic' ? r.type : null, phone: x.phone || x['contact:phone'], website: x.website || x['contact:website'], opening_hours: x.opening_hours } });
+      } else { ponCoords(r.lat, r.lon); ponDireccion(r.address); $('resultados').innerHTML = ''; }
+      ponDireccion(r.address);
+    };
+  }).catch(function(){ aviso('No se pudo buscar (¿sin conexión?).', 'mal'); });
+}
+$('bBuscar').onclick = buscar;
+$('buscar').onkeydown = function(e){ if (e.key === 'Enter') { e.preventDefault(); buscar(); } };
+
+/* ---------- Foto: se reduce en el móvil antes de subirla ---------- */
+$('foto').onchange = function(){
+  var f = this.files[0]; if (!f) return;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function(){
+    var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    var dataUrl = c.toDataURL('image/jpeg', 0.82);
+    fotoB64 = dataUrl.split(',')[1];
+    $('fotoPrev').src = dataUrl; $('fotoPrev').hidden = false; $('quitarFoto').hidden = false;
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function(){ aviso('No se pudo leer la foto.', 'mal'); };
+  img.src = url;
+};
+$('quitarFoto').onclick = function(){ fotoB64 = null; fotoActual = ''; $('foto').value = ''; $('fotoPrev').hidden = true; this.hidden = true; };
+
+/* ---------- Recoger y validar ---------- */
+function normTramo(t){
+  var m = t.replace(/\s/g, '').replace(/h/gi, '').match(/^(\d{1,2})(?::?(\d{2}))?-(\d{1,2})(?::?(\d{2}))?$/);
+  if (!m) return null;
+  var p = function(h, mi){ return ('0' + h).slice(-2) + ':' + (mi || '00'); };
+  return p(m[1], m[2]) + '-' + p(m[3], m[4]);
+}
+function recoger(){
+  var nombre = $('nombre').value.trim(), municipio = $('municipio').value.trim();
+  if (!nombre) throw new Error('Falta el nombre.');
+  if (!municipio) throw new Error('Falta el municipio (usa «Estoy aquí» o la búsqueda).');
+  var horario = {}, malos = [];
+  document.querySelectorAll('[data-dia]').forEach(function(i){
+    var v = i.value.trim(); if (!v) return;
+    if (/^cerrad/i.test(v)) { horario[i.dataset.dia] = []; return; }
+    var ts = v.split(/,|\by\b/).map(function(s){ return s.trim(); }).filter(Boolean).map(normTramo);
+    if (ts.some(function(t){ return !t; })) malos.push(R.DIA_NOMBRE[i.dataset.dia]); else horario[i.dataset.dia] = ts;
+  });
+  if (malos.length) throw new Error('No entiendo el horario de: ' + malos.join(', ') + '. Escríbelo como 13:00-16:30, 20:00-00:00.');
+  var id = editando || R.slug(nombre + '-' + municipio), base = id, n = 2;
+  if (!editando) while (LISTA.some(function(s){ return s.id === id; })) id = base + '-' + (n++);
+  var web = $('web').value.trim();
+  if (web && !/^https?:\/\//i.test(web)) web = 'https://' + web;
+  return {
+    id: id, tipo: tipo, nombre: nombre, categoria: $('categoria').value,
+    comunidad: $('comunidad').value.trim(), provincia: $('provincia').value.trim(), zona: $('zona').value.trim(),
+    municipio: municipio, direccion: $('direccion').value.trim(), cp: $('cp').value.trim(),
+    lat: coords ? coords.lat : null, lng: coords ? coords.lng : null,
+    telefono: $('telefono').value.trim(), web: web,
+    horario: horario, horario_nota: $('horarioNota').value.trim(),
+    precio: tipo === 'comer' ? precio : null, valoracion: valoracion,
+    pedir: $('pedir').value.trim(), notas: $('notas').value.trim(),
+    etiquetas: $('etiquetas').value.split(',').map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean),
+    foto: fotoActual,
+    confirmar: [].slice.call(document.querySelectorAll('#confirmar input:checked')).map(function(i){ return i.value; }),
+    actualizado: new Date().toISOString().slice(0, 10)
+  };
+}
+
+function cargar(s){
+  editando = s ? s.id : null;
+  ponTipo(s ? s.tipo : 'comer');
+  if (s) $('categoria').value = s.categoria;
+  ['nombre','direccion','municipio','cp','provincia','comunidad','zona','telefono','web','pedir','notas'].forEach(function(k){ $(k).value = s ? (s[k] || '') : ''; });
+  $('horarioNota').value = s ? (s.horario_nota || '') : '';
+  $('etiquetas').value = s ? (s.etiquetas || []).join(', ') : '';
+  ponHorario(s ? s.horario : null);
+  ponEstrellas(s ? s.valoracion : null); ponPrecio(s ? s.precio : null);
+  document.querySelectorAll('#confirmar input').forEach(function(i){ i.checked = !!(s && (s.confirmar || []).indexOf(i.value) >= 0); });
+  fotoB64 = null; fotoActual = s ? (s.foto || '') : ''; $('foto').value = '';
+  $('fotoPrev').hidden = !fotoActual; $('quitarFoto').hidden = !fotoActual; if (fotoActual) $('fotoPrev').src = fotoActual;
+  $('resultados').innerHTML = ''; $('buscar').value = '';
+  coords = null; $('coordTxt').textContent = ''; $('miniMapa').hidden = true;
+  if (s && s.lat != null) ponCoords(s.lat, s.lng);
+  $('existente').value = editando || '';
+  window.scrollTo(0, 0);
+}
+
+/* ---------- GitHub: lectura y escritura del repositorio ---------- */
+function conf(){ return leer(K_CONF, null); }
+function b64DeTexto(t){ var b = new TextEncoder().encode(t), s = ''; for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function textoDeB64(b){ var s = atob(b.replace(/\s/g, '')), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new TextDecoder().decode(a); }
+function gh(c, metodo, ruta, cuerpo){
+  var url = 'https://api.github.com/repos/' + c.repo + '/contents/' + ruta + (metodo === 'GET' ? '?ref=' + encodeURIComponent(c.rama) + '&t=' + Date.now() : '');
+  return fetch(url, { method: metodo, cache: 'no-store', headers: { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) { var e = new Error(j.message || ('GitHub ' + r.status)); e.status = r.status; throw e; } return j; }); });
+}
+function leerLista(c){ return gh(c, 'GET', 'datos/sitios.json').then(function(j){ return { lista: JSON.parse(textoDeB64(j.content)), sha: j.sha }; }); }
+
+function enviar(item){
+  var c = conf(); if (!c) return Promise.reject(new Error('sin-conf'));
+  var s = item.sitio, pasoFoto = Promise.resolve();
+  if (item.foto) {
+    var ruta = 'fotos/' + s.id + '-' + Date.now().toString(36) + '.jpg';
+    pasoFoto = gh(c, 'PUT', ruta, { message: 'Foto de ' + s.nombre, content: item.foto, branch: c.rama }).then(function(){ s.foto = ruta; item.foto = null; });
+  }
+  function grabar(intento){
+    return leerLista(c).then(function(r){
+      var i = r.lista.findIndex(function(x){ return x.id === s.id; }), nuevo = i < 0;
+      if (nuevo) r.lista.push(s); else r.lista[i] = s;
+      return gh(c, 'PUT', 'datos/sitios.json', { message: (nuevo ? 'Añade ' : 'Actualiza ') + s.nombre + ' (' + s.municipio + ')', content: b64DeTexto(JSON.stringify(r.lista, null, 2) + '\n'), sha: r.sha, branch: c.rama })
+        .then(function(){ LISTA = r.lista; return nuevo; });
+    }).catch(function(e){ if ((e.status === 409 || e.status === 422) && intento < 3) return grabar(intento + 1); throw e; });
+  }
+  return pasoFoto.then(function(){ return grabar(1); });
+}
+
+function cola(){ return leer(K_COLA, []); }
+function pintaCola(){ var n = cola().length; $('cajaCola').hidden = !n; $('colaTxt').textContent = n === 1 ? 'Hay 1 sitio guardado en este móvil sin enviar.' : 'Hay ' + n + ' sitios guardados en este móvil sin enviar.'; }
+function enviarCola(){
+  var q = cola(); if (!q.length || !conf()) return Promise.resolve();
+  var item = q[0];
+  return enviar(item).then(function(){ q.shift(); escribir(K_COLA, q); pintaCola(); return enviarCola(); })
+    .catch(function(e){ escribir(K_COLA, q); pintaCola(); throw e; });
+}
+$('enviarCola').onclick = function(){ aviso('Enviando pendientes…'); enviarCola().then(function(){ aviso('Pendientes enviados.', 'ok'); refrescarLista(); }).catch(function(e){ aviso('No se pudo enviar: ' + e.message, 'mal'); }); };
+window.addEventListener('online', function(){ if (cola().length) $('enviarCola').click(); });
+
+$('guardar').onclick = function(){
+  var s;
+  try { s = recoger(); } catch (e) { aviso(e.message, 'mal'); return; }
+  if (!conf()) {
+    var txt = JSON.stringify(s, null, 2);
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+      function(){ aviso('Sin conexión con GitHub configurada: he copiado la ficha al portapapeles para pegarla donde quieras.', 'ok'); },
+      function(){ aviso('Sin conexión con GitHub configurada. Configúrala arriba para guardar.', 'mal'); });
+    $('cajaConf').open = true; return;
+  }
+  var item = { sitio: s, foto: fotoB64 };
+  this.disabled = true; aviso('Guardando…');
+  var btn = this;
+  enviar(item).then(function(nuevo){
+    aviso((nuevo ? 'Añadido: ' : 'Actualizado: ') + s.nombre + '. Aparecerá en la guía en uno o dos minutos.', 'ok');
+    pintaLista(); cargar(null);
+  }).catch(function(e){
+    if (e.status === 401 || e.status === 403 || e.status === 404) { aviso('GitHub no deja guardar (' + e.message + '). Revisa el token y el repositorio.', 'mal'); return; }
+    var q = cola(); q.push(item);
+    if (escribir(K_COLA, q)) { aviso('Sin conexión: lo he guardado en el móvil y se enviará al volver la cobertura.', 'ok'); pintaCola(); cargar(null); }
+    else aviso('No se pudo guardar: ' + e.message, 'mal');
+  }).then(function(){ btn.disabled = false; });
+};
+$('nuevo').onclick = function(){ cargar(null); aviso(''); };
+
+/* ---------- Lista de sitios para editar ---------- */
+function pintaLista(){
+  $('existente').innerHTML = '<option value="">— Sitio nuevo —</option>' + LISTA.slice().sort(function(a, b){ return a.nombre.localeCompare(b.nombre, 'es'); })
+    .map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.nombre + ' · ' + s.municipio) + '</option>'; }).join('');
+  $('existente').value = editando || '';
+}
+$('existente').onchange = function(){ var v = this.value; cargar(LISTA.filter(function(s){ return s.id === v; })[0] || null); aviso(''); };
+function refrescarLista(){
+  var c = conf();
+  var p = c ? leerLista(c).then(function(r){ return r.lista; }) : fetch('datos/sitios.json', { cache: 'no-cache' }).then(function(r){ return r.json(); });
+  return p.then(function(l){ LISTA = l; pintaLista(); }).catch(function(){ return fetch('datos/sitios.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(l){ LISTA = l; pintaLista(); }).catch(function(){}); });
+}
+
+/* ---------- Configuración ---------- */
+(function(){ var c = conf(); if (c) { $('cRepo').value = c.repo; $('cRama').value = c.rama; $('cToken').value = c.token; } else $('cajaConf').open = true; })();
+$('cGuardar').onclick = function(){
+  var c = { repo: $('cRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), rama: $('cRama').value.trim() || 'main', token: $('cToken').value.trim() };
+  if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo) || !c.token) { aviso('Pon el repositorio como usuario/nombre y el token.', 'mal'); return; }
+  aviso('Probando…');
+  leerLista(c).then(function(r){
+    escribir(K_CONF, c); LISTA = r.lista; pintaLista(); $('cajaConf').open = false;
+    aviso('Conectado: ' + r.lista.length + ' sitios en el repositorio.', 'ok'); enviarCola().catch(function(){});
+  }).catch(function(e){ aviso('No funciona: ' + e.message, 'mal'); });
+};
+$('cBorrar').onclick = function(){ try { localStorage.removeItem(K_CONF); } catch (e) {} $('cToken').value = ''; aviso('Token olvidado en este móvil.', 'ok'); };
+
+ponTipo('comer'); pintaCola();
+refrescarLista().then(function(){
+  var id = decodeURIComponent(location.hash.slice(1));
+  if (id) { var s = LISTA.filter(function(x){ return x.id === id; })[0]; if (s) cargar(s); }
+});
+})();
+</script>
+</body>
+</html>

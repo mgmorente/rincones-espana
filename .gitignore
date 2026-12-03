@@ -1,0 +1,5 @@
+# Locales
+.claude/
+*.log
+__pycache__/
+Thumbs.db

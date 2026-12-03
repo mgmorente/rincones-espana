@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Rincones de España</title>
+<meta name="description" content="Guía personal de sitios para visitar y bares para comer por toda España.">
+<meta name="theme-color" content="#b0482a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="estilo.css">
+<style>
+html{scroll-behavior:smooth}
+.bar{position:sticky;top:0;z-index:500;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);width:74px;flex:none}
+#q{flex:1;min-width:180px}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 60px}
+.count{color:var(--soft);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.grid>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit}
+.card:hover{border-color:var(--accent)}
+.ph{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,var(--ph1),var(--ph2));display:flex;align-items:flex-end;justify-content:flex-end;padding:0 16px 4px;color:color-mix(in srgb,var(--on-ph) 28%,transparent);font:800 58px/1 var(--display);overflow:hidden}
+.ph.visitar{background:linear-gradient(135deg,#2f6f8f,#14303d)}
+.ph.sin{aspect-ratio:auto;height:86px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .tag{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600}
+.ph .dist{position:absolute;right:10px;top:10px;background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 9px;font:600 12px var(--text)}
+.body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card h3{font:700 22px/1.12 var(--display);font-stretch:85%;margin:0;text-wrap:balance}
+.sub{color:var(--soft);font-size:13.5px;margin:0}
+.meta{font-size:13.5px;margin:0;display:flex;flex-wrap:wrap;gap:3px 12px}
+.meta span{white-space:nowrap}
+.res{font-size:14px;color:var(--soft);margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:8px}
+.estr{color:var(--warn);letter-spacing:1px}
+#mapa{height:min(70vh,640px);border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.leaflet-popup-content{font:14px/1.4 var(--text)}
+.leaflet-popup-content b{font:700 16px var(--display)}
+.vacio{padding:40px 10px;text-align:center;color:var(--soft)}
+dialog{border:0;padding:0;border-radius:16px;background:var(--panel);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(15,10,8,.6)}
+.d-head{position:relative;aspect-ratio:21/9;background:linear-gradient(135deg,var(--ph1),var(--ph2));overflow:hidden}
+.d-head.visitar{background:linear-gradient(135deg,#2f6f8f,#14303d)}
+.d-head.sin{aspect-ratio:auto;height:64px}
+.d-head img{width:100%;height:100%;object-fit:cover;display:block}
+.d-x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer}
+.d-body{padding:20px 24px 26px}
+.d-body h2{font:800 32px/1.06 var(--display);font-stretch:82%;margin:0 0 4px;text-wrap:balance}
+.d-body h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin:22px 0 8px}
+.d-body p{margin:0 0 8px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:5px 16px;font-size:15px;margin:0}
+.kv dt{color:var(--soft)}.kv dd{margin:0;overflow-wrap:anywhere}
+table.hor{border-collapse:collapse;font-size:14.5px}
+table.hor td{padding:3px 18px 3px 0}
+table.hor tr.hoy td{font-weight:600}
+table.hor td.sd{color:var(--soft)}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font-size:13px}
+@media (max-width:640px){
+  .row .lbl{display:none}.bar{position:static}#q{flex-basis:100%}
+  .d-body{padding:16px}.d-head{aspect-ratio:16/9}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Rincones de España</h1>
+    <p>Sitios para visitar y bares para comer, apuntados sobre la marcha. <span class="noof">Guía personal</span></p>
+  </div>
+  <a class="btn pri" href="anadir.html">+ Añadir</a>
+</header>
+<div class="bar"><div class="bar-in">
+  <div class="row">
+    <input type="search" id="q" placeholder="Buscar bar, pueblo, plato…" aria-label="Buscar">
+    <select id="fComunidad" aria-label="Comunidad"></select>
+    <select id="fProvincia" aria-label="Provincia"></select>
+    <select id="orden" aria-label="Ordenar">
+      <option value="nombre">Por nombre</option>
+      <option value="cerca">Cerca de mí</option>
+      <option value="valoracion">Mejor valorados</option>
+      <option value="reciente">Últimos añadidos</option>
+    </select>
+    <div class="seg" role="group" aria-label="Vista">
+      <button id="vLista" aria-pressed="true">Lista</button><button id="vMapa" aria-pressed="false">Mapa</button>
+    </div>
+  </div>
+  <div class="row"><span class="lbl">Qué</span><span id="fTipo" class="row"></span><button class="chip" id="fAbierto" aria-pressed="false">Abierto ahora</button></div>
+  <div class="row"><span class="lbl">Tipo</span><span id="fCat" class="row"></span></div>
+</div></div>
+<main>
+  <p class="count" id="count">Cargando…</p>
+  <div id="lista"></div>
+  <div id="mapa" hidden></div>
+</main>
+<footer>
+  <p>Guía personal, sin relación con los establecimientos. Teléfonos y horarios pueden cambiar: los marcados «por confirmar» aún no se han comprobado. Mapa © colaboradores de OpenStreetMap.</p>
+</footer>
+<dialog id="dlg" aria-labelledby="dTitulo"><div id="dCont"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="comun.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var esc = R.esc, SITIOS = [], yo = null, mapa = null, capa = null;
+var F = { tipo: '', cat: '', comunidad: '', provincia: '', abierto: false };
+
+fetch('datos/sitios.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(d){
+  SITIOS = d.map(function(s){ s._txt = R.norm([s.nombre, s.categoria, s.municipio, s.zona, s.provincia, s.comunidad, s.pedir, s.notas, (s.etiquetas || []).join(' ')].join(' ')); return s; });
+  pintarFiltros(); pintar();
+  var id = decodeURIComponent(location.hash.slice(1));
+  if (id) abrir(id);
+}).catch(function(){ $('count').textContent = 'No se pudo cargar la lista de sitios.'; });
+
+function cuenta(lista, campo){ var c = {}; lista.forEach(function(s){ var v = s[campo]; if (v) c[v] = (c[v] || 0) + 1; }); return c; }
+function chips(cont, valores, actual, total, alPulsar){
+  cont.innerHTML = '';
+  [['', 'Todo', total]].concat(valores).forEach(function(v){
+    var b = document.createElement('button'); b.className = 'chip';
+    b.setAttribute('aria-pressed', String(v[0] === actual));
+    b.innerHTML = esc(v[1]) + '<span class="n">' + v[2] + '</span>';
+    b.onclick = function(){ alPulsar(v[0]); };
+    cont.appendChild(b);
+  });
+}
+function opciones(sel, titulo, conteo, actual){
+  var ks = Object.keys(conteo).sort(function(a, b){ return a.localeCompare(b, 'es'); });
+  sel.innerHTML = '<option value="">' + titulo + '</option>' + ks.map(function(k){ return '<option' + (k === actual ? ' selected' : '') + ' value="' + esc(k) + '">' + esc(k) + ' (' + conteo[k] + ')</option>'; }).join('');
+}
+
+function pintarFiltros(){
+  var ct = cuenta(SITIOS, 'tipo');
+  chips($('fTipo'), Object.keys(R.TIPOS).filter(function(k){ return ct[k]; }).map(function(k){ return [k, R.TIPOS[k], ct[k]]; }), F.tipo, SITIOS.length, function(v){ F.tipo = v; F.cat = ''; pintarFiltros(); pintar(); });
+  var base = SITIOS.filter(function(s){ return !F.tipo || s.tipo === F.tipo; });
+  var cc = cuenta(base, 'categoria');
+  chips($('fCat'), Object.keys(cc).sort(function(a, b){ return a.localeCompare(b, 'es'); }).map(function(k){ return [k, k, cc[k]]; }), F.cat, base.length, function(v){ F.cat = v; pintarFiltros(); pintar(); });
+  opciones($('fComunidad'), 'Toda España', cuenta(SITIOS, 'comunidad'), F.comunidad);
+  opciones($('fProvincia'), 'Todas las provincias', cuenta(SITIOS.filter(function(s){ return !F.comunidad || s.comunidad === F.comunidad; }), 'provincia'), F.provincia);
+}
+$('fComunidad').onchange = function(){ F.comunidad = this.value; F.provincia = ''; pintarFiltros(); pintar(); };
+$('fProvincia').onchange = function(){ F.provincia = this.value; pintar(); };
+$('q').oninput = pintar;
+$('fAbierto').onclick = function(){ F.abierto = !F.abierto; this.setAttribute('aria-pressed', String(F.abierto)); pintar(); };
+$('orden').onchange = function(){
+  if (this.value === 'cerca' && !yo) {
+    if (!navigator.geolocation) { alert('Este navegador no da la ubicación.'); this.value = 'nombre'; return; }
+    var sel = this;
+    $('count').textContent = 'Buscando dónde estás…';
+    navigator.geolocation.getCurrentPosition(function(p){ yo = { lat: p.coords.latitude, lng: p.coords.longitude }; pintar(); },
+      function(){ alert('No se pudo obtener tu ubicación.'); sel.value = 'nombre'; pintar(); }, { enableHighAccuracy: true, timeout: 15000 });
+    return;
+  }
+  pintar();
+};
+
+function filtrados(){
+  var q = R.norm($('q').value).trim().split(/\s+/).filter(Boolean), ahora = new Date();
+  var l = SITIOS.filter(function(s){
+    return (!F.tipo || s.tipo === F.tipo) && (!F.cat || s.categoria === F.cat) &&
+      (!F.comunidad || s.comunidad === F.comunidad) && (!F.provincia || s.provincia === F.provincia) &&
+      (!F.abierto || R.estado(s, ahora) === 'abierto') &&
+      q.every(function(p){ return s._txt.indexOf(p) >= 0; });
+  });
+  l.forEach(function(s){ s._km = (yo && s.lat != null) ? R.distanciaKm(yo, s) : null; });
+  var o = $('orden').value;
+  l.sort(function(a, b){
+    if (o === 'cerca' && yo) return (a._km == null ? 1e9 : a._km) - (b._km == null ? 1e9 : b._km);
+    if (o === 'valoracion') return (b.valoracion || 0) - (a.valoracion || 0) || a.nombre.localeCompare(b.nombre, 'es');
+    if (o === 'reciente') return String(b.actualizado || '').localeCompare(String(a.actualizado || ''));
+    return a.nombre.localeCompare(b.nombre, 'es');
+  });
+  return l;
+}
+
+function lugar(s){ return [s.municipio, s.zona && s.zona !== s.municipio ? s.zona : '', s.provincia !== s.municipio ? s.provincia : ''].filter(Boolean).join(' · '); }
+function estadoHtml(s){
+  var e = R.estado(s);
+  return e === 'abierto' ? '<span class="abierto">Abierto ahora</span>' : e === 'cerrado' ? '<span class="cerrado">Cerrado ahora</span>' : '';
+}
+
+function pintar(){
+  var l = filtrados();
+  $('count').textContent = l.length + (l.length === 1 ? ' sitio' : ' sitios') + (l.length !== SITIOS.length ? ' de ' + SITIOS.length : '');
+  if (!$('mapa').hidden) { pintarMapa(l); return; }
+  if (!l.length) { $('lista').innerHTML = '<p class="vacio">No hay nada con esos filtros.</p>'; return; }
+  $('lista').innerHTML = '<div class="grid">' + l.map(function(s){
+    var ini = esc((s.nombre || '?').replace(/^(el|la|los|las)\s+/i, '').charAt(0).toUpperCase());
+    return '<button class="card" data-id="' + esc(s.id) + '">' +
+      '<div class="ph ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img loading="lazy" alt="" src="' + esc(s.foto) + '">' : ini) +
+        '<span class="tag ' + esc(s.tipo) + '">' + esc(s.categoria || R.TIPOS[s.tipo]) + '</span>' +
+        (s._km != null ? '<span class="dist">' + R.kmTxt(s._km) + '</span>' : '') + '</div>' +
+      '<div class="body"><h3>' + esc(s.nombre) + '</h3><p class="sub">' + esc(lugar(s)) + '</p>' +
+      '<p class="meta">' + [estadoHtml(s), s.valoracion ? '<span class="estr">' + R.estrellas(s.valoracion) + '</span>' : '', s.precio ? '<span>' + R.precioTxt(s.precio) + '</span>' : ''].filter(Boolean).join('') + '</p>' +
+      (s.pedir || s.notas ? '<p class="res">' + esc(s.pedir ? 'Pedir: ' + s.pedir : s.notas) + '</p>' : '') +
+      '<div class="tags">' + (s.etiquetas || []).map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+        (s.confirmar && s.confirmar.length ? '<span class="tag conf">Datos por confirmar</span>' : '') + '</div>' +
+      '</div></button>';
+  }).join('') + '</div>';
+}
+$('lista').onclick = function(e){ var c = e.target.closest('.card'); if (c) abrir(c.dataset.id); };
+
+function vista(mapaVisible){
+  $('vLista').setAttribute('aria-pressed', String(!mapaVisible)); $('vMapa').setAttribute('aria-pressed', String(mapaVisible));
+  $('lista').hidden = mapaVisible; $('mapa').hidden = !mapaVisible;
+  pintar();
+}
+$('vLista').onclick = function(){ vista(false); };
+$('vMapa').onclick = function(){ vista(true); };
+
+function pintarMapa(l){
+  if (!window.L) { $('mapa').textContent = 'No se pudo cargar el mapa.'; return; }
+  if (!mapa) {
+    mapa = L.map('mapa').setView([40.2, -3.7], 6);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+    capa = L.layerGroup().addTo(mapa);
+  }
+  capa.clearLayers();
+  var css = getComputedStyle(document.documentElement), pts = [];
+  l.filter(function(s){ return s.lat != null; }).forEach(function(s){
+    var color = css.getPropertyValue(s.tipo === 'visitar' ? '--visitar' : '--comer').trim();
+    var m = L.circleMarker([s.lat, s.lng], { radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).addTo(capa);
+    m.bindPopup('<b>' + esc(s.nombre) + '</b><br>' + esc(s.categoria) + ' · ' + esc(s.municipio) + '<br><a href="#' + encodeURIComponent(s.id) + '" data-ficha="' + esc(s.id) + '">Ver ficha</a>');
+    pts.push([s.lat, s.lng]);
+  });
+  if (yo) L.circleMarker([yo.lat, yo.lng], { radius: 6, color: '#fff', weight: 2, fillColor: '#2a6cd6', fillOpacity: 1 }).addTo(capa).bindPopup('Estás aquí');
+  setTimeout(function(){ mapa.invalidateSize(); if (pts.length) mapa.fitBounds(pts, { padding: [40, 40], maxZoom: 15 }); }, 0);
+}
+$('mapa').addEventListener('click', function(e){ var a = e.target.closest('[data-ficha]'); if (a) { e.preventDefault(); abrir(a.dataset.ficha); } });
+
+function horarioHtml(s){
+  var h = s.horario || {};
+  if (!Object.keys(h).length) return '';
+  var hoy = R.claveDia(new Date());
+  return '<table class="hor">' + R.DIAS.map(function(d){
+    var t = h[d];
+    var txt = !(d in h) ? '<td class="sd">Sin dato</td>' : (t.length ? '<td>' + t.map(esc).join(' y ') + '</td>' : '<td>Cerrado</td>');
+    return '<tr' + (d === hoy ? ' class="hoy"' : '') + '><td>' + R.DIA_NOMBRE[d] + '</td>' + txt + '</tr>';
+  }).join('') + '</table>';
+}
+
+function abrir(id){
+  var s = SITIOS.filter(function(x){ return x.id === id; })[0];
+  if (!s) return;
+  var dir = [s.direccion, [s.cp, s.municipio].filter(Boolean).join(' '), s.provincia !== s.municipio ? s.provincia : ''].filter(Boolean).join(', ');
+  var web = s.web ? '<a href="' + esc(s.web) + '" target="_blank" rel="noopener">' + esc(s.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>' : '';
+  $('dCont').innerHTML =
+    '<div class="d-head ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img alt="" src="' + esc(s.foto) + '">' : '') + '<button class="d-x" aria-label="Cerrar">×</button></div>' +
+    '<div class="d-body"><h2 id="dTitulo">' + esc(s.nombre) + '</h2>' +
+    '<p class="sub">' + esc(s.categoria) + ' · ' + esc(lugar(s)) + '</p>' +
+    '<p class="meta">' + [estadoHtml(s), s.valoracion ? '<span class="estr">' + R.estrellas(s.valoracion) + '</span>' : '', s.precio ? '<span>' + R.precioTxt(s.precio) + '</span>' : ''].filter(Boolean).join('') + '</p>' +
+    (s.confirmar && s.confirmar.length ? '<p class="aviso">Por confirmar: ' + esc(s.confirmar.join(', ')) + '.</p>' : '') +
+    (s.pedir ? '<h4>' + (s.tipo === 'comer' ? 'Qué pedir' : 'No te pierdas') + '</h4><p>' + esc(s.pedir) + '</p>' : '') +
+    (s.notas ? '<h4>Notas</h4><p>' + esc(s.notas).replace(/\n/g, '<br>') + '</p>' : '') +
+    '<h4>Datos</h4><dl class="kv">' +
+      (dir ? '<dt>Dirección</dt><dd>' + esc(dir) + '</dd>' : '') +
+      (s.telefono ? '<dt>Teléfono</dt><dd><a href="' + R.telHref(s.telefono) + '">' + esc(s.telefono) + '</a></dd>' : '') +
+      (web ? '<dt>Web</dt><dd>' + web + '</dd>' : '') +
+      (s.actualizado ? '<dt>Revisado</dt><dd>' + esc(s.actualizado.split('-').reverse().join('/')) + '</dd>' : '') +
+    '</dl>' +
+    (horarioHtml(s) ? '<h4>Horario</h4>' + horarioHtml(s) + (s.horario_nota ? '<p class="nota">' + esc(s.horario_nota) + '</p>' : '') : '') +
+    '<div class="acciones"><a class="btn pri" target="_blank" rel="noopener" href="' + R.comoLlegar(s) + '">Cómo llegar</a>' +
+      (s.telefono ? '<a class="btn" href="' + R.telHref(s.telefono) + '">Llamar</a>' : '') +
+      '<a class="btn" href="anadir.html#' + encodeURIComponent(s.id) + '">Editar</a></div>' +
+    '</div>';
+  $('dCont').querySelector('.d-x').onclick = function(){ $('dlg').close(); };
+  if (!$('dlg').open) $('dlg').showModal();
+  history.replaceState(null, '', '#' + encodeURIComponent(s.id));
+}
+$('dlg').addEventListener('close', function(){ history.replaceState(null, '', location.pathname + location.search); });
+$('dlg').addEventListener('click', function(e){ if (e.target === this) this.close(); });
+})();
+</script>
+</body>
+</html>
