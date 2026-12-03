@@ -52,6 +52,8 @@ dialog::backdrop{background:rgba(15,10,8,.6)}
 .d-head img{width:100%;height:100%;object-fit:cover;display:block}
 .d-x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer}
 .d-body{padding:20px 24px 26px}
+.credito{margin:0;padding:6px 24px;font-size:12px;color:var(--soft);border-bottom:1px solid var(--line)}
+.credito a{color:inherit}
 .d-body h2{font:800 32px/1.06 var(--display);font-stretch:82%;margin:0 0 4px;text-wrap:balance}
 .d-body h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin:22px 0 8px}
 .d-body p{margin:0 0 8px}
@@ -101,7 +103,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font
   <div id="mapa" hidden></div>
 </main>
 <footer>
-  <p>Guía personal, sin relación con los establecimientos. Teléfonos y horarios pueden cambiar: los marcados «por confirmar» aún no se han comprobado. Mapa © colaboradores de OpenStreetMap.</p>
+  <p>Guía personal, sin relación con los establecimientos. Teléfonos y horarios pueden cambiar: los marcados «por confirmar» aún no se han comprobado. Las fotos que no son propias llevan su autor y licencia en la ficha. Mapa © colaboradores de OpenStreetMap.</p>
 </footer>
 <dialog id="dlg" aria-labelledby="dTitulo"><div id="dCont"></div></dialog>
 
@@ -181,6 +183,8 @@ function filtrados(){
   return l;
 }
 
+// Punto de la foto que debe quedar a la vista al recortarla (p. ej. "50% 85%")
+function encuadre(s){ return s.foto_encuadre && /^[\d.]+% [\d.]+%$/.test(s.foto_encuadre) ? ' style="object-position:' + s.foto_encuadre + '"' : ''; }
 function lugar(s){ return [s.municipio, s.zona && s.zona !== s.municipio ? s.zona : '', s.provincia !== s.municipio ? s.provincia : ''].filter(Boolean).join(' · '); }
 function estadoHtml(s){
   var e = R.estado(s);
@@ -195,7 +199,7 @@ function pintar(){
   $('lista').innerHTML = '<div class="grid">' + l.map(function(s){
     var ini = esc((s.nombre || '?').replace(/^(el|la|los|las)\s+/i, '').charAt(0).toUpperCase());
     return '<button class="card" data-id="' + esc(s.id) + '">' +
-      '<div class="ph ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img loading="lazy" alt="" src="' + esc(s.foto) + '">' : ini) +
+      '<div class="ph ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img loading="lazy" alt=""' + encuadre(s) + ' src="' + esc(s.foto) + '">' : ini) +
         '<span class="tag ' + esc(s.tipo) + '">' + esc(s.categoria || R.TIPOS[s.tipo]) + '</span>' +
         (s._km != null ? '<span class="dist">' + R.kmTxt(s._km) + '</span>' : '') + '</div>' +
       '<div class="body"><h3>' + esc(s.nombre) + '</h3><p class="sub">' + esc(lugar(s)) + '</p>' +
@@ -247,13 +251,21 @@ function horarioHtml(s){
   }).join('') + '</table>';
 }
 
+// Atribución de una foto con licencia libre: título, autor, fuente y licencia
+function creditoHtml(c){
+  var t = c.titulo ? (c.fuente ? '<a href="' + esc(c.fuente) + '" target="_blank" rel="noopener">' + esc(c.titulo) + '</a>' : esc(c.titulo)) : 'Foto';
+  var l = c.licencia ? (c.licencia_url ? '<a href="' + esc(c.licencia_url) + '" target="_blank" rel="noopener">' + esc(c.licencia) + '</a>' : esc(c.licencia)) : '';
+  return 'Foto: ' + t + (c.autor ? ', de ' + esc(c.autor) : '') + (l ? ' (' + l + ')' : '') + (c.nota ? '. ' + esc(c.nota) : '');
+}
+
 function abrir(id){
   var s = SITIOS.filter(function(x){ return x.id === id; })[0];
   if (!s) return;
   var dir = [s.direccion, [s.cp, s.municipio].filter(Boolean).join(' '), s.provincia !== s.municipio ? s.provincia : ''].filter(Boolean).join(', ');
   var web = s.web ? '<a href="' + esc(s.web) + '" target="_blank" rel="noopener">' + esc(s.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>' : '';
   $('dCont').innerHTML =
-    '<div class="d-head ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img alt="" src="' + esc(s.foto) + '">' : '') + '<button class="d-x" aria-label="Cerrar">×</button></div>' +
+    '<div class="d-head ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img alt=""' + encuadre(s) + ' src="' + esc(s.foto) + '">' : '') + '<button class="d-x" aria-label="Cerrar">×</button></div>' +
+    (s.foto && s.foto_credito ? '<p class="credito">' + creditoHtml(s.foto_credito) + '</p>' : '') +
     '<div class="d-body"><h2 id="dTitulo">' + esc(s.nombre) + '</h2>' +
     '<p class="sub">' + esc(s.categoria) + ' · ' + esc(lugar(s)) + '</p>' +
     '<p class="meta">' + [estadoHtml(s), s.valoracion ? '<span class="estr">' + R.estrellas(s.valoracion) + '</span>' : '', s.precio ? '<span>' + R.precioTxt(s.precio) + '</span>' : ''].filter(Boolean).join('') + '</p>' +

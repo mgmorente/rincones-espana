@@ -142,6 +142,7 @@ label:first-of-type{margin-top:0}
     <h2>Foto</h2>
     <input type="file" id="foto" accept="image/*">
     <img id="fotoPrev" alt="" hidden>
+    <p class="nota" id="fotoCred"></p>
     <div class="acc" style="margin-top:8px"><button class="btn" type="button" id="quitarFoto" hidden>Quitar foto</button></div>
   </section>
 
@@ -172,7 +173,7 @@ var PROVINCIAS = ['Álava','Albacete','Alicante','Almería','Asturias','Ávila',
 var CONFIRMAR = ['dirección', 'teléfono', 'horario', 'web'];
 var K_CONF = 'rincones.config', K_COLA = 'rincones.cola';
 
-var tipo = 'comer', valoracion = null, precio = null, coords = null, fotoB64 = null, fotoActual = '', editando = null, LISTA = [];
+var tipo = 'comer', valoracion = null, precio = null, coords = null, fotoB64 = null, fotoActual = '', fotoCredito = null, fotoEncuadre = '', editando = null, LISTA = [];
 var mapa = null, marca = null;
 
 function leer(k, def){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
@@ -339,14 +340,14 @@ $('foto').onchange = function(){
     var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     var dataUrl = c.toDataURL('image/jpeg', 0.82);
-    fotoB64 = dataUrl.split(',')[1];
+    fotoB64 = dataUrl.split(',')[1]; fotoCredito = null; fotoEncuadre = ''; $('fotoCred').textContent = '';
     $('fotoPrev').src = dataUrl; $('fotoPrev').hidden = false; $('quitarFoto').hidden = false;
     URL.revokeObjectURL(url);
   };
   img.onerror = function(){ aviso('No se pudo leer la foto.', 'mal'); };
   img.src = url;
 };
-$('quitarFoto').onclick = function(){ fotoB64 = null; fotoActual = ''; $('foto').value = ''; $('fotoPrev').hidden = true; this.hidden = true; };
+$('quitarFoto').onclick = function(){ fotoB64 = null; fotoActual = ''; fotoCredito = null; fotoEncuadre = ''; $('fotoCred').textContent = ''; $('foto').value = ''; $('fotoPrev').hidden = true; this.hidden = true; };
 
 /* ---------- Recoger y validar ---------- */
 function normTramo(t){
@@ -381,7 +382,7 @@ function recoger(){
     precio: tipo === 'comer' ? precio : null, valoracion: valoracion,
     pedir: $('pedir').value.trim(), notas: $('notas').value.trim(),
     etiquetas: $('etiquetas').value.split(',').map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean),
-    foto: fotoActual,
+    foto: fotoActual, foto_encuadre: fotoActual ? fotoEncuadre : '', foto_credito: fotoActual ? fotoCredito : null,
     confirmar: [].slice.call(document.querySelectorAll('#confirmar input:checked')).map(function(i){ return i.value; }),
     actualizado: new Date().toISOString().slice(0, 10)
   };
@@ -398,6 +399,9 @@ function cargar(s){
   ponEstrellas(s ? s.valoracion : null); ponPrecio(s ? s.precio : null);
   document.querySelectorAll('#confirmar input').forEach(function(i){ i.checked = !!(s && (s.confirmar || []).indexOf(i.value) >= 0); });
   fotoB64 = null; fotoActual = s ? (s.foto || '') : ''; $('foto').value = '';
+  fotoCredito = fotoActual && s.foto_credito ? s.foto_credito : null;
+  fotoEncuadre = fotoActual ? (s.foto_encuadre || '') : '';
+  $('fotoCred').textContent = fotoCredito ? 'Foto de ' + (fotoCredito.autor || 'otra persona') + ' (' + (fotoCredito.licencia || 'licencia libre') + '). Si subes una tuya, la sustituye.' : '';
   $('fotoPrev').hidden = !fotoActual; $('quitarFoto').hidden = !fotoActual; if (fotoActual) $('fotoPrev').src = fotoActual;
   $('resultados').innerHTML = ''; $('buscar').value = '';
   coords = null; $('coordTxt').textContent = ''; $('miniMapa').hidden = true;

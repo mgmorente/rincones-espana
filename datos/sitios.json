@@ -29,7 +29,16 @@
     "pedir": "",
     "notas": "",
     "etiquetas": [],
-    "foto": "",
+    "foto": "fotos/capileira-sierra-nevada.jpg",
+    "foto_encuadre": "50% 85%",
+    "foto_credito": {
+      "titulo": "Capileira y Sierra Nevada",
+      "autor": "Mark Chinnick",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Capileira_and_Sierra_Nevada.jpg",
+      "nota": "Es el pueblo, no el bar"
+    },
     "confirmar": ["teléfono", "horario"],
     "actualizado": "2026-12-03"
   },

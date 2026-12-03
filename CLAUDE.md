@@ -34,13 +34,15 @@ Lista de objetos. Campos:
 | `pedir` | «Qué pedir» (comer) / «No te pierdas» (visitar) |
 | `notas`, `etiquetas` | opinión propia; etiquetas en minúscula |
 | `foto` | ruta en `fotos/` o vacío |
+| `foto_encuadre` | opcional, `"50% 85%"`: qué parte de la foto queda a la vista al recortarla en la tarjeta y la ficha |
+| `foto_credito` | solo si la foto no es de Manuel: `{titulo, autor, licencia, licencia_url, fuente, nota}`. La ficha muestra la atribución. Se borra al subir una foto propia |
 | `confirmar` | datos sin comprobar: `dirección`, `teléfono`, `horario`, `web`. La guía avisa |
 | `actualizado` | `AAAA-MM-DD` |
 
 ## Tareas habituales
 
 - «Añade X en Y» desde el chat: buscar dirección y coordenadas en Nominatim (`nominatim.openstreetmap.org/search`, con un User-Agent genérico) y teléfono/horario/web en fuentes públicas; lo que no esté claro o venga de una sola fuente antigua va en `confirmar`. **No inventar** valoración, precio, «qué pedir» ni notas: son opinión de Manuel; dejarlos vacíos.
-- Notas y descripciones con palabras propias. Las fotos son las que haga Manuel: no copiar fotos de webs ajenas.
+- Notas y descripciones con palabras propias. Las fotos son las que haga Manuel: no copiar fotos de webs ajenas (bares, Google Maps, TripAdvisor…). Única excepción: fotos de Wikimedia Commons con licencia libre (CC BY, CC BY-SA, CC0), descargadas en un tamaño estándar (p. ej. `1920px-…`) y con `foto_credito` completo. Si la foto no es del sitio sino del pueblo, decirlo en `nota`.
 - Tras editar el JSON a mano, validar que se parsea (`python -c "import json;json.load(open('datos/sitios.json',encoding='utf-8'))"`).
 
 ## Decisiones tomadas
@@ -49,3 +51,4 @@ Lista de objetos. Campos:
 - Las coordenadas del GPS se envían a Nominatim/Overpass (servidores de OpenStreetMap) solo al pulsar «Estoy aquí».
 - No se guarda la fecha de la visita, solo `actualizado`, para no publicar por dónde se anda cada día.
 - Primeros sitios (2026-12-03): El Corral del Castaño (Capileira, La Alpujarra) y La Montillana (Córdoba).
+- 2026-12-03: el Corral del Castaño lleva de forma provisional una foto del pueblo (Commons, Mark Chinnick, CC BY 2.0) hasta que Manuel haga una suya. La Montillana sigue sin foto: en Commons no hay ninguna de la taberna.
