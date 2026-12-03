@@ -39,10 +39,13 @@ Lista de objetos. Campos:
 | `confirmar` | datos sin comprobar: `dirección`, `teléfono`, `horario`, `web`. La guía avisa |
 | `actualizado` | `AAAA-MM-DD` |
 
+**`datos/ciudades.json`**: foto genérica de cada ciudad o pueblo, con clave `"Provincia/Municipio"` (igual que en `sitios.json`) y los campos `foto`, `foto_encuadre`, `foto_credito`. Los sitios de **comer** sin foto propia la usan automáticamente (la tarjeta pone «Foto de Córdoba» y la ficha el crédito con «no del sitio»). Los sitios para visitar no la usan.
+
 ## Tareas habituales
 
 - «Añade X en Y» desde el chat: buscar dirección y coordenadas en Nominatim (`nominatim.openstreetmap.org/search`, con un User-Agent genérico) y teléfono/horario/web en fuentes públicas; lo que no esté claro o venga de una sola fuente antigua va en `confirmar`. **No inventar** valoración, precio, «qué pedir» ni notas: son opinión de Manuel; dejarlos vacíos.
 - Notas y descripciones con palabras propias. Las fotos son las que haga Manuel: no copiar fotos de webs ajenas (bares, Google Maps, TripAdvisor…). Única excepción: fotos de Wikimedia Commons con licencia libre (CC BY, CC BY-SA, CC0), descargadas en un tamaño estándar (p. ej. `1920px-…`) y con `foto_credito` completo. Si la foto no es del sitio sino del pueblo, decirlo en `nota`.
+- **Al añadir un bar en un municipio que no está en `datos/ciudades.json`**, buscar en Commons una foto libre y reconocible de esa ciudad o pueblo (su monumento o vista más conocida, p. ej. la Mezquita en Córdoba) y añadirla allí. No poner la foto genérica en el propio sitio.
 - Tras editar el JSON a mano, validar que se parsea (`python -c "import json;json.load(open('datos/sitios.json',encoding='utf-8'))"`).
 
 ## Decisiones tomadas
@@ -51,4 +54,4 @@ Lista de objetos. Campos:
 - Las coordenadas del GPS se envían a Nominatim/Overpass (servidores de OpenStreetMap) solo al pulsar «Estoy aquí».
 - No se guarda la fecha de la visita, solo `actualizado`, para no publicar por dónde se anda cada día.
 - Primeros sitios (2026-12-03): El Corral del Castaño (Capileira, La Alpujarra) y La Montillana (Córdoba).
-- 2026-12-03: el Corral del Castaño lleva de forma provisional una foto del pueblo (Commons, Mark Chinnick, CC BY 2.0) hasta que Manuel haga una suya. La Montillana lleva, también provisional, la iglesia de San Miguel, a ~20 m de la taberna (Commons, Chabe01, CC BY-SA 4.0): en Commons no hay ninguna de la taberna. Para buscar fotos libres de un sitio, la búsqueda por coordenadas de Commons (`list=geosearch`) funciona mejor que la de texto.
+- 2026-12-03 (Manuel): los sitios de comer sin foto propia llevan **una foto genérica de su ciudad o pueblo**, no una de la calle o de lo que haya al lado. Capileira: el pueblo con Sierra Nevada (Mark Chinnick, CC BY 2.0). Córdoba: la Mezquita con el Puente Romano al atardecer (Martin Furtschegger, CC BY 3.0). Se descartó una foto de la iglesia de San Miguel, junto a La Montillana.

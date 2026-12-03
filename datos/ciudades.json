@@ -1,0 +1,24 @@
+{
+  "Granada/Capileira": {
+    "foto": "fotos/capileira-sierra-nevada.jpg",
+    "foto_encuadre": "50% 85%",
+    "foto_credito": {
+      "titulo": "Capileira y Sierra Nevada",
+      "autor": "Mark Chinnick",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Capileira_and_Sierra_Nevada.jpg"
+    }
+  },
+  "Córdoba/Córdoba": {
+    "foto": "fotos/cordoba-mezquita-puente-romano.jpg",
+    "foto_encuadre": "50% 25%",
+    "foto_credito": {
+      "titulo": "Mezquita-Catedral y Puente Romano",
+      "autor": "Martin Furtschegger",
+      "licencia": "CC BY 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/3.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Mezquita-Catedral_y_Puente_Romano,_C%C3%B3rdoba_-_panoramio.jpg"
+    }
+  }
+}

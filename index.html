@@ -31,6 +31,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 20px 60px}
 .ph.sin{aspect-ratio:auto;height:86px}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ph .tag{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600}
+.ph .de-ciudad{position:absolute;left:10px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:1px 9px;font:500 11.5px var(--text)}
 .ph .dist{position:absolute;right:10px;top:10px;background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 9px;font:600 12px var(--text)}
 .body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
 .card h3{font:700 22px/1.12 var(--display);font-stretch:85%;margin:0;text-wrap:balance}
@@ -103,7 +104,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--soft);font
   <div id="mapa" hidden></div>
 </main>
 <footer>
-  <p>Guía personal, sin relación con los establecimientos. Teléfonos y horarios pueden cambiar: los marcados «por confirmar» aún no se han comprobado. Las fotos que no son propias llevan su autor y licencia en la ficha. Mapa © colaboradores de OpenStreetMap.</p>
+  <p>Guía personal, sin relación con los establecimientos. Teléfonos y horarios pueden cambiar: los marcados «por confirmar» aún no se han comprobado. Los bares sin foto propia llevan una de su ciudad o pueblo; las fotos que no son propias llevan su autor y licencia en la ficha. Mapa © colaboradores de OpenStreetMap.</p>
 </footer>
 <dialog id="dlg" aria-labelledby="dTitulo"><div id="dCont"></div></dialog>
 
@@ -116,8 +117,10 @@ var $ = function(id){ return document.getElementById(id); };
 var esc = R.esc, SITIOS = [], yo = null, mapa = null, capa = null;
 var F = { tipo: '', cat: '', comunidad: '', provincia: '', abierto: false };
 
-fetch('datos/sitios.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(d){
-  SITIOS = d.map(function(s){ s._txt = R.norm([s.nombre, s.categoria, s.municipio, s.zona, s.provincia, s.comunidad, s.pedir, s.notas, (s.etiquetas || []).join(' ')].join(' ')); return s; });
+var CIUDADES = fetch('datos/ciudades.json', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; });
+fetch('datos/sitios.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(d){ return CIUDADES.then(function(c){ return [d, c]; }); }).then(function(dc){
+  var d = dc[0], ciudades = dc[1];
+  SITIOS = d.map(function(s){ fotoDe(s, ciudades); s._txt = R.norm([s.nombre, s.categoria, s.municipio, s.zona, s.provincia, s.comunidad, s.pedir, s.notas, (s.etiquetas || []).join(' ')].join(' ')); return s; });
   pintarFiltros(); pintar();
   var id = decodeURIComponent(location.hash.slice(1));
   if (id) abrir(id);
@@ -184,7 +187,14 @@ function filtrados(){
 }
 
 // Punto de la foto que debe quedar a la vista al recortarla (p. ej. "50% 85%")
-function encuadre(s){ return s.foto_encuadre && /^[\d.]+% [\d.]+%$/.test(s.foto_encuadre) ? ' style="object-position:' + s.foto_encuadre + '"' : ''; }
+function encuadre(s){ return s._encuadre && /^[\d.]+% [\d.]+%$/.test(s._encuadre) ? ' style="object-position:' + s._encuadre + '"' : ''; }
+/* Foto que se enseña: la propia del sitio o, en los sitios de comer sin foto, la de su ciudad o pueblo (datos/ciudades.json). */
+function fotoDe(s, ciudades){
+  var c = !s.foto && s.tipo === 'comer' ? ciudades[(s.provincia || '') + '/' + (s.municipio || '')] : null;
+  var f = c || s;
+  s._foto = f.foto || ''; s._encuadre = f.foto_encuadre || ''; s._ciudad = c ? s.municipio : '';
+  s._credito = f.foto_credito ? Object.assign({}, f.foto_credito, c ? { nota: 'Foto de ' + s.municipio + ', no del sitio' } : {}) : null;
+}
 function lugar(s){ return [s.municipio, s.zona && s.zona !== s.municipio ? s.zona : '', s.provincia !== s.municipio ? s.provincia : ''].filter(Boolean).join(' · '); }
 function estadoHtml(s){
   var e = R.estado(s);
@@ -199,7 +209,8 @@ function pintar(){
   $('lista').innerHTML = '<div class="grid">' + l.map(function(s){
     var ini = esc((s.nombre || '?').replace(/^(el|la|los|las)\s+/i, '').charAt(0).toUpperCase());
     return '<button class="card" data-id="' + esc(s.id) + '">' +
-      '<div class="ph ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img loading="lazy" alt=""' + encuadre(s) + ' src="' + esc(s.foto) + '">' : ini) +
+      '<div class="ph ' + esc(s.tipo) + (s._foto ? '' : ' sin') + '">' + (s._foto ? '<img loading="lazy" alt=""' + encuadre(s) + ' src="' + esc(s._foto) + '">' : ini) +
+        (s._ciudad ? '<span class="de-ciudad">Foto de ' + esc(s._ciudad) + '</span>' : '') +
         '<span class="tag ' + esc(s.tipo) + '">' + esc(s.categoria || R.TIPOS[s.tipo]) + '</span>' +
         (s._km != null ? '<span class="dist">' + R.kmTxt(s._km) + '</span>' : '') + '</div>' +
       '<div class="body"><h3>' + esc(s.nombre) + '</h3><p class="sub">' + esc(lugar(s)) + '</p>' +
@@ -264,8 +275,8 @@ function abrir(id){
   var dir = [s.direccion, [s.cp, s.municipio].filter(Boolean).join(' '), s.provincia !== s.municipio ? s.provincia : ''].filter(Boolean).join(', ');
   var web = s.web ? '<a href="' + esc(s.web) + '" target="_blank" rel="noopener">' + esc(s.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>' : '';
   $('dCont').innerHTML =
-    '<div class="d-head ' + esc(s.tipo) + (s.foto ? '' : ' sin') + '">' + (s.foto ? '<img alt=""' + encuadre(s) + ' src="' + esc(s.foto) + '">' : '') + '<button class="d-x" aria-label="Cerrar">×</button></div>' +
-    (s.foto && s.foto_credito ? '<p class="credito">' + creditoHtml(s.foto_credito) + '</p>' : '') +
+    '<div class="d-head ' + esc(s.tipo) + (s._foto ? '' : ' sin') + '">' + (s._foto ? '<img alt=""' + encuadre(s) + ' src="' + esc(s._foto) + '">' : '') + '<button class="d-x" aria-label="Cerrar">×</button></div>' +
+    (s._foto && s._credito ? '<p class="credito">' + creditoHtml(s._credito) + '</p>' : '') +
     '<div class="d-body"><h2 id="dTitulo">' + esc(s.nombre) + '</h2>' +
     '<p class="sub">' + esc(s.categoria) + ' · ' + esc(lugar(s)) + '</p>' +
     '<p class="meta">' + [estadoHtml(s), s.valoracion ? '<span class="estr">' + R.estrellas(s.valoracion) + '</span>' : '', s.precio ? '<span>' + R.precioTxt(s.precio) + '</span>' : ''].filter(Boolean).join('') + '</p>' +
