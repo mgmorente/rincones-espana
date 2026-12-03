@@ -2,10 +2,11 @@
 var R = (function(){
 'use strict';
 
-var TIPOS = { comer: 'Comer y beber', visitar: 'Para visitar' };
+var TIPOS = { comer: 'Comer y beber', visitar: 'Para visitar', dormir: 'Para dormir' };
 var CATEGORIAS = {
   comer: ['Bar de tapas', 'Taberna', 'Restaurante', 'Venta', 'Marisquería', 'Asador', 'Chiringuito', 'Cafetería', 'Churrería', 'Heladería', 'Bodega', 'Otro'],
-  visitar: ['Monumento', 'Museo', 'Pueblo', 'Barrio', 'Naturaleza', 'Ruta a pie', 'Mirador', 'Playa', 'Castillo', 'Iglesia', 'Mercado', 'Otro']
+  visitar: ['Monumento', 'Museo', 'Pueblo', 'Barrio', 'Naturaleza', 'Ruta a pie', 'Mirador', 'Playa', 'Castillo', 'Iglesia', 'Mercado', 'Otro'],
+  dormir: ['Apartamento rural', 'Casa rural', 'Hotel', 'Hostal', 'Cortijo', 'Camping', 'Albergue', 'Otro']
 };
 var DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
 var DIA_NOMBRE = { lun: 'Lunes', mar: 'Martes', mie: 'Miércoles', jue: 'Jueves', vie: 'Viernes', sab: 'Sábado', dom: 'Domingo' };
@@ -45,6 +46,8 @@ function estado(sitio, ahora){
 
 function precioTxt(n){ return n ? '€€€€'.slice(0, n) : ''; }
 function estrellas(n){ return n ? '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n) : ''; }
+// Rótulo del campo «pedir» según el tipo
+function rotuloPedir(t){ return t === 'comer' ? 'Qué pedir' : t === 'dormir' ? 'Lo mejor' : 'No te pierdas'; }
 function telHref(t){ return 'tel:' + String(t).replace(/[^\d+]/g, ''); }
 function comoLlegar(s){
   if (s.lat == null) return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([s.nombre, s.direccion, s.municipio].filter(Boolean).join(', '));
@@ -58,6 +61,6 @@ function distanciaKm(a, b){
 function kmTxt(k){ return k < 1 ? Math.round(k * 1000) + ' m' : (k < 10 ? k.toFixed(1).replace('.', ',') : Math.round(k)) + ' km'; }
 
 return { TIPOS: TIPOS, CATEGORIAS: CATEGORIAS, DIAS: DIAS, DIA_NOMBRE: DIA_NOMBRE, esc: esc, norm: norm, slug: slug,
-  claveDia: claveDia, estado: estado, precioTxt: precioTxt, estrellas: estrellas, telHref: telHref,
+  claveDia: claveDia, estado: estado, precioTxt: precioTxt, estrellas: estrellas, telHref: telHref, rotuloPedir: rotuloPedir,
   comoLlegar: comoLlegar, distanciaKm: distanciaKm, kmTxt: kmTxt };
 })();

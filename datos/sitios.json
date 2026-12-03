@@ -89,5 +89,31 @@
     "foto": "",
     "confirmar": ["teléfono", "horario"],
     "actualizado": "2026-12-03"
+  },
+  {
+    "id": "apartamentos-rurales-rosendo-capileira",
+    "tipo": "dormir",
+    "nombre": "Apartamentos Rurales Rosendo",
+    "categoria": "Apartamento rural",
+    "comunidad": "Andalucía",
+    "provincia": "Granada",
+    "zona": "La Alpujarra",
+    "municipio": "Capileira",
+    "direccion": "Calle Barranco de Poqueira, 13",
+    "cp": "18413",
+    "lat": 36.962143,
+    "lng": -3.3589798,
+    "telefono": "958 76 30 70",
+    "web": "https://apartamentosruralesrosendo.com",
+    "horario": {},
+    "horario_nota": "Móviles: 649 83 66 70 y 651 80 55 53. Registro turístico A/GR/00065.",
+    "precio": null,
+    "valoracion": null,
+    "pedir": "",
+    "notas": "",
+    "etiquetas": ["chimenea", "calefacción", "cocina equipada", "wifi"],
+    "foto": "",
+    "confirmar": [],
+    "actualizado": "2026-12-03"
   }
 ]

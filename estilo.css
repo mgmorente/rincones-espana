@@ -2,19 +2,19 @@
 :root{
   --bg:#f7f4ef; --panel:#ffffff; --ink:#1d1a16; --soft:#6b6359; --line:#e5ded3; --chip:#efe9df;
   --accent:#b0482a; --accent-ink:#ffffff; --ok:#2f7a4c; --warn:#a8650f; --bad:#a32222;
-  --comer:#b0482a; --visitar:#2f6f8f; --ph1:#8f3a22; --ph2:#3a2016; --on-ph:#ffffff;
+  --comer:#b0482a; --visitar:#2f6f8f; --dormir:#6b4f86; --ph1:#8f3a22; --ph2:#3a2016; --on-ph:#ffffff;
   --shadow:0 1px 2px rgba(45,30,15,.06),0 6px 18px rgba(45,30,15,.07);
   --display:"Archivo","Arial Narrow",system-ui,sans-serif; --text:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){ --bg:#14120f; --panel:#1e1b17; --ink:#f2ede6; --soft:#a69d91; --line:#38322b; --chip:#2a2621;
     --accent:#e8835f; --accent-ink:#1b0f0a; --ok:#72c493; --warn:#e3a35a; --bad:#ee7b7b;
-    --comer:#e8835f; --visitar:#6fb3d6; --ph1:#6b2c1a; --ph2:#1f140f;
+    --comer:#e8835f; --visitar:#6fb3d6; --dormir:#b99bd6; --ph1:#6b2c1a; --ph2:#1f140f;
     --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); color-scheme:dark }
 }
 :root[data-theme="dark"]{ --bg:#14120f; --panel:#1e1b17; --ink:#f2ede6; --soft:#a69d91; --line:#38322b; --chip:#2a2621;
   --accent:#e8835f; --accent-ink:#1b0f0a; --ok:#72c493; --warn:#e3a35a; --bad:#ee7b7b;
-  --comer:#e8835f; --visitar:#6fb3d6; --ph1:#6b2c1a; --ph2:#1f140f;
+  --comer:#e8835f; --visitar:#6fb3d6; --dormir:#b99bd6; --ph1:#6b2c1a; --ph2:#1f140f;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); color-scheme:dark }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text)}
@@ -38,6 +38,7 @@ textarea{width:100%;resize:vertical}
 .tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink)}
 .tag.comer{background:var(--comer);color:var(--accent-ink)}
 .tag.visitar{background:var(--visitar);color:#fff}
+.tag.dormir{background:var(--dormir);color:#fff}
 .tag.conf{background:transparent;border:1px dashed var(--warn);color:var(--warn)}
 .abierto{color:var(--ok);font-weight:600}.cerrado{color:var(--bad);font-weight:600}
 .nota{font-size:13px;color:var(--soft)}

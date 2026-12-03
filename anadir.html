@@ -84,9 +84,9 @@ label:first-of-type{margin-top:0}
   <section class="caja">
     <h2>Qué es</h2>
     <div class="seg" role="group" aria-label="Tipo" style="margin-bottom:10px">
-      <button type="button" data-tipo="comer" aria-pressed="true">Comer y beber</button><button type="button" data-tipo="visitar" aria-pressed="false">Para visitar</button>
+      <button type="button" data-tipo="comer" aria-pressed="true">Comer y beber</button><button type="button" data-tipo="visitar" aria-pressed="false">Para visitar</button><button type="button" data-tipo="dormir" aria-pressed="false">Para dormir</button>
     </div>
-    <label for="nombre">Nombre</label><input class="campo" id="nombre" required placeholder="Taberna, monumento, mirador…">
+    <label for="nombre">Nombre</label><input class="campo" id="nombre" required placeholder="Taberna, monumento, casa rural…">
     <label for="categoria">Tipo de sitio</label><select class="campo" id="categoria"></select>
   </section>
 
@@ -140,7 +140,7 @@ label:first-of-type{margin-top:0}
 
   <section class="caja">
     <h2>Foto</h2>
-    <p class="nota">Sin foto propia, los bares salen en la guía con una de su ciudad o pueblo, si la hay.</p>
+    <p class="nota">Sin foto propia, los bares y alojamientos salen en la guía con una de su ciudad o pueblo, si la hay.</p>
     <input type="file" id="foto" accept="image/*">
     <img id="fotoPrev" alt="" hidden>
     <p class="nota" id="fotoCred"></p>
@@ -194,8 +194,8 @@ function ponTipo(t){
   var actual = $('categoria').value;
   $('categoria').innerHTML = R.CATEGORIAS[t].map(function(c){ return '<option>' + c + '</option>'; }).join('');
   if (R.CATEGORIAS[t].indexOf(actual) >= 0) $('categoria').value = actual;
-  $('cajaPrecio').hidden = t !== 'comer';
-  $('lPedir').textContent = t === 'comer' ? 'Qué pedir' : 'No te pierdas';
+  $('cajaPrecio').hidden = t === 'visitar';
+  $('lPedir').textContent = R.rotuloPedir(t);
 }
 document.querySelectorAll('[data-tipo]').forEach(function(b){ b.onclick = function(){ ponTipo(b.dataset.tipo); }; });
 function ponEstrellas(n){ valoracion = n; document.querySelectorAll('#estrellas button').forEach(function(b){ b.classList.toggle('on', n && +b.dataset.n <= n); }); }
@@ -262,7 +262,8 @@ function horarioOSM(txt){
 function ponHorario(h){ document.querySelectorAll('[data-dia]').forEach(function(i){ var d = i.dataset.dia; i.value = !h || !(d in h) ? '' : (h[d].length ? h[d].join(', ') : 'cerrado'); }); }
 
 var CAT_OSM = { bar: 'Bar de tapas', pub: 'Bar de tapas', restaurant: 'Restaurante', cafe: 'Cafetería', ice_cream: 'Heladería', fast_food: 'Otro',
-  museum: 'Museo', gallery: 'Museo', viewpoint: 'Mirador', attraction: 'Monumento', castle: 'Castillo', place_of_worship: 'Monumento', marketplace: 'Mercado' };
+  museum: 'Museo', gallery: 'Museo', viewpoint: 'Mirador', attraction: 'Monumento', castle: 'Castillo', place_of_worship: 'Monumento', marketplace: 'Mercado',
+  hotel: 'Hotel', motel: 'Hotel', guest_house: 'Casa rural', apartment: 'Apartamento rural', chalet: 'Casa rural', hostel: 'Albergue', camp_site: 'Camping' };
 function usarSitioOSM(el){
   var t = el.tags || {};
   if (t.name) $('nombre').value = t.name;
@@ -274,7 +275,8 @@ function usarSitioOSM(el){
     marcaConfirmar('horario', true);
   }
   var comida = t.amenity && /^(bar|restaurant|cafe|pub|fast_food|ice_cream|biergarten|food_court)$/.test(t.amenity);
-  ponTipo(comida ? 'comer' : (t.tourism || t.historic || t.amenity) ? 'visitar' : tipo);
+  var cama = t.tourism && /^(hotel|motel|guest_house|apartment|chalet|hostel|camp_site)$/.test(t.tourism);
+  ponTipo(comida ? 'comer' : cama ? 'dormir' : (t.tourism || t.historic || t.amenity) ? 'visitar' : tipo);
   var cat = CAT_OSM[t.amenity] || CAT_OSM[t.tourism] || CAT_OSM[t.historic] || (t.historic ? 'Monumento' : '');
   if (cat) $('categoria').value = cat;
   var lat = el.lat != null ? el.lat : el.center && el.center.lat, lng = el.lon != null ? el.lon : el.center && el.center.lon;
@@ -293,7 +295,7 @@ $('aqui').onclick = function(){
     aviso('Ubicación cogida (±' + Math.round(p.coords.accuracy) + ' m). Buscando sitios alrededor…');
     var q = '[out:json][timeout:15];(' +
       'nwr(around:90,' + coords.lat + ',' + coords.lng + ')[amenity~"^(bar|restaurant|cafe|pub|fast_food|ice_cream|biergarten)$"][name];' +
-      'nwr(around:200,' + coords.lat + ',' + coords.lng + ')[tourism~"^(attraction|museum|viewpoint|gallery)$"][name];' +
+      'nwr(around:200,' + coords.lat + ',' + coords.lng + ')[tourism~"^(attraction|museum|viewpoint|gallery|hotel|motel|guest_house|apartment|chalet|hostel|camp_site)$"][name];' +
       'nwr(around:200,' + coords.lat + ',' + coords.lng + ')[historic][name];' +
       ');out center tags 15;';
     fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
@@ -380,7 +382,7 @@ function recoger(){
     lat: coords ? coords.lat : null, lng: coords ? coords.lng : null,
     telefono: $('telefono').value.trim(), web: web,
     horario: horario, horario_nota: $('horarioNota').value.trim(),
-    precio: tipo === 'comer' ? precio : null, valoracion: valoracion,
+    precio: tipo !== 'visitar' ? precio : null, valoracion: valoracion,
     pedir: $('pedir').value.trim(), notas: $('notas').value.trim(),
     etiquetas: $('etiquetas').value.split(',').map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean),
     foto: fotoActual, foto_encuadre: fotoActual ? fotoEncuadre : '', foto_credito: fotoActual ? fotoCredito : null,
